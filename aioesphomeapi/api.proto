@@ -2241,6 +2241,8 @@ enum VoiceAssistantSubscribeFlag {
   VOICE_ASSISTANT_SUBSCRIBE_NONE = 0;
   VOICE_ASSISTANT_SUBSCRIBE_API_AUDIO = 1;
   VOICE_ASSISTANT_SUBSCRIBE_WAKE_WORD_AUDIO = 8;
+  // The client wants the device to start a pipeline on a double press
+  VOICE_ASSISTANT_SUBSCRIBE_DOUBLE_PRESS = 16;
 }
 
 message SubscribeVoiceAssistantRequest {
@@ -2256,6 +2258,8 @@ enum VoiceAssistantRequestFlag {
   VOICE_ASSISTANT_REQUEST_NONE = 0;
   VOICE_ASSISTANT_REQUEST_USE_VAD = 1;
   VOICE_ASSISTANT_REQUEST_USE_WAKE_WORD = 2;
+  // A double press started the pipeline
+  VOICE_ASSISTANT_REQUEST_DOUBLE_PRESS = 4;
 }
 
 message VoiceAssistantAudioSettings {

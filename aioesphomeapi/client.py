@@ -2403,6 +2403,7 @@ class APIClient(APIClientBase):
         handle_announcement_finished: VoiceAssistantAnnounceFinishedHandler
         | None = None,
         wake_word_audio: Literal[False] = False,
+        double_press: bool = False,
     ) -> Callable[[], None]: ...
 
     @overload
@@ -2415,6 +2416,7 @@ class APIClient(APIClientBase):
         handle_announcement_finished: VoiceAssistantAnnounceFinishedHandler
         | None = None,
         wake_word_audio: Literal[True],
+        double_press: bool = False,
     ) -> Callable[[], None]: ...
 
     @overload
@@ -2427,6 +2429,7 @@ class APIClient(APIClientBase):
         handle_announcement_finished: VoiceAssistantAnnounceFinishedHandler
         | None = None,
         wake_word_audio: bool = False,
+        double_press: bool = False,
     ) -> Callable[[], None]: ...
 
     def subscribe_voice_assistant(  # noqa: C901  # high-fan-in command builder with many optional features
@@ -2438,6 +2441,7 @@ class APIClient(APIClientBase):
         handle_announcement_finished: VoiceAssistantAnnounceFinishedHandler
         | None = None,
         wake_word_audio: bool = False,
+        double_press: bool = False,
     ) -> Callable[[], None]:
         """Subscribe to voice assistant messages from the device.
 
@@ -2455,6 +2459,9 @@ class APIClient(APIClientBase):
                          called with a fifth argument: the VoiceAssistantWakeWordAudio of the
                          detection, or None when the pipeline was not started by one.
                          handle_audio may be called before handle_start returns.
+
+        double_press: requests that the device starts a pipeline on a double press. handle_start
+                      then gets VoiceAssistantCommandFlag.DOUBLE_PRESS in its flags.
 
         Returns a callback to unsubscribe.
         """
@@ -2510,6 +2517,8 @@ class APIClient(APIClientBase):
         flags = 0
         if wake_word_audio:
             flags |= VoiceAssistantSubscriptionFlag.WAKE_WORD_AUDIO
+        if double_press:
+            flags |= VoiceAssistantSubscriptionFlag.DOUBLE_PRESS
         if handle_audio is not None:
             flags |= VoiceAssistantSubscriptionFlag.API_AUDIO
 

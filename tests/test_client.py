@@ -209,6 +209,7 @@ from aioesphomeapi.model import (
     VoiceAssistantAnnounceFinished as VoiceAssistantAnnounceFinishedModel,
     VoiceAssistantAudioSettings as VoiceAssistantAudioSettingsModel,
     VoiceAssistantCapabilities,
+    VoiceAssistantCommandFlag,
     VoiceAssistantConfigurationResponse as VoiceAssistantConfigurationResponseModel,
     VoiceAssistantEventType as VoiceAssistantEventModelType,
     VoiceAssistantExternalWakeWord as VoiceAssistantExternalWakeWordModel,
@@ -5888,6 +5889,48 @@ async def test_subscribe_voice_assistant_api_audio(
     # and does not raise
     unsub()
     assert len(send.mock_calls) == 0
+
+
+async def test_subscribe_voice_assistant_double_press(
+    api_client: tuple[
+        APIClient, APIConnection, asyncio.Transport, APIPlaintextFrameHelper
+    ],
+) -> None:
+    """Test subscribe_voice_assistant with double press."""
+    client, _connection, _transport, protocol = api_client
+    send = patch_send(client)
+    starts = []
+
+    async def handle_start(
+        conversation_id: str,
+        flags: int,
+        audio_settings: VoiceAssistantAudioSettings,
+        wake_word_phrase: str | None,
+    ) -> int | None:
+        starts.append(VoiceAssistantCommandFlag(flags))
+        return 0
+
+    async def handle_stop(abort: bool) -> None:
+        pass
+
+    unsub = client.subscribe_voice_assistant(
+        handle_start=handle_start,
+        handle_stop=handle_stop,
+        double_press=True,
+    )
+    send.assert_called_once_with(
+        SubscribeVoiceAssistantRequest(subscribe=True, flags=16)
+    )
+
+    response: message.Message = VoiceAssistantRequest(start=True, flags=1 | 4)
+    mock_data_received(protocol, generate_plaintext_packet(response))
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+
+    assert starts == [
+        VoiceAssistantCommandFlag.USE_VAD | VoiceAssistantCommandFlag.DOUBLE_PRESS
+    ]
+    unsub()
 
 
 async def test_subscribe_voice_assistant_wake_word_audio(

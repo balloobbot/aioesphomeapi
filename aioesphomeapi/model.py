@@ -168,6 +168,8 @@ class VoiceAssistantFeature(enum.IntFlag):
     START_CONVERSATION = 1 << 5
     MULTI_CHANNEL_AUDIO = 1 << 6
     WAKE_WORD_AUDIO = 1 << 7
+    LIVE_SESSION = 1 << 8
+    DOUBLE_PRESS = 1 << 9
 
 
 class ZWaveProxyFeature(enum.IntFlag):
@@ -253,6 +255,7 @@ class RadioFrequencyCapability(enum.IntFlag):
 class VoiceAssistantSubscriptionFlag(enum.IntFlag):
     API_AUDIO = 1 << 2
     WAKE_WORD_AUDIO = 1 << 3
+    DOUBLE_PRESS = 1 << 4
 
 
 @_frozen_dataclass_decorator
@@ -2222,6 +2225,7 @@ class BluetoothScannerStateResponse(APIModelBase):
 class VoiceAssistantCommandFlag(enum.IntFlag):
     USE_VAD = 1 << 0
     USE_WAKE_WORD = 1 << 1
+    DOUBLE_PRESS = 1 << 2
 
 
 @_frozen_dataclass_decorator
